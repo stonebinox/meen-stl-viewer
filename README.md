@@ -68,3 +68,39 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 ### `npm run build` fails to minify
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+
+## Animated GLB models
+
+If a GLB/GLTF contains animation clips, the viewer shows a "Close cap" button. The button, the Space key, or a click on the model plays the clip forward. Doing it again plays it in reverse. Doing it mid-playback flips direction from the current frame. Models without clips (STL, OBJ, FBX, PLY, STEP, GLBs with no clips) behave as before.
+
+The primary clip is the one named `Close` (case-insensitive). If there is none, the first clip is used. Only one clip is played; there is no clip picker.
+
+A sample is in `public/samples/animated-cap-sample.glb`. Regenerate it with:
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b --python scripts/make-animated-cap-sample.py
+```
+
+### Authoring checklist
+
+- The cap is a separate node, with its pivot on the cap axis.
+- Keyframe translation/rotation/scale only. No shape keys (or bake them).
+- Bake constraints and drivers.
+- One action, ideally named `Close`, going from open (first frame) to closed (last frame).
+- Export glTF 2.0 `.glb` with animations enabled and Draco off.
+- Unique node names. Model in metres.
+- Check the file in a stock glTF viewer too.
+- Use the real neck and cap dimensions from the CAD. Do not animate a fit that has not been modelled.
+
+### Demo dry-run checklist
+
+- Solid render mode (in wireframe modes the edge lines do not follow animated parts).
+- Measure off, Section off.
+- Press F (Fit to View) once the model is loaded.
+- Use the HUD button or Space. Clicking the model also works but ignores drags.
+- Do not load another file mid-demo.
+
+### Known limitations
+
+- Fit-to-view and clipping use the bounds from the load-time (open) pose.
+- A file loaded while another is mid-load can be overwritten by the slower load (no load-race guard yet).

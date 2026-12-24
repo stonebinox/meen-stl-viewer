@@ -3,7 +3,8 @@ import type { ModelBounds, ModelMeta, ModelFormat } from '../types/viewer'
 
 export function computeModelStats(
   object: THREE.Object3D,
-  format: ModelFormat
+  format: ModelFormat,
+  animations: THREE.AnimationClip[] = []
 ): { bounds: ModelBounds; meta: Omit<ModelMeta, 'format'> } {
   const box = new THREE.Box3().setFromObject(object)
   const center = box.getCenter(new THREE.Vector3())
@@ -14,7 +15,7 @@ export function computeModelStats(
   let vertexCount = 0
   let meshCount = 0
   const materialSet = new Set<THREE.Material>()
-  const hasAnimations = false
+  const hasAnimations = animations.length > 0
 
   void format
 

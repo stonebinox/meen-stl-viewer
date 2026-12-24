@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useCameraStore } from '../store/cameraStore'
 import { useViewerStore } from '../store/viewerStore'
 import { useRenderModeStore } from '../store/renderModeStore'
+import { useAnimationStore } from '../store/animationStore'
 
 function isEditableTarget(e: KeyboardEvent): boolean {
   const target = e.target as HTMLElement
@@ -18,6 +19,17 @@ export function useKeyboardShortcuts() {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.repeat || isEditableTarget(e)) return
+
+      if (e.code === 'Space') {
+        // A focused button already toggles itself on Space; don't double-fire.
+        if ((e.target as HTMLElement).tagName === 'BUTTON') return
+        const { toggleFn, toggleAnimation } = useAnimationStore.getState()
+        if (toggleFn) {
+          e.preventDefault()
+          toggleAnimation()
+        }
+        return
+      }
 
       switch (e.code) {
         case 'Numpad1': case 'Digit1': applyPreset('front'); break

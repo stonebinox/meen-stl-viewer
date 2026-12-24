@@ -37,6 +37,7 @@ export interface LoadedModel {
   fileSize: number
   format: ModelFormat
   object: THREE.Object3D
+  animations: THREE.AnimationClip[]
   bounds: ModelBounds
   meta: ModelMeta
 }

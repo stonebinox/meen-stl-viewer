@@ -7,6 +7,14 @@ import { ClippingPanel } from './ClippingPanel'
 import { MeasurementToolbar } from './MeasurementToolbar'
 import { ScreenshotButton } from './ScreenshotButton'
 import { RecentFilesPanel } from './RecentFilesPanel'
+import { useAnimationStore } from '../../store/animationStore'
+
+const ANIM_LABELS = {
+  open: 'Close cap',
+  closing: 'Reverse (opening)',
+  closed: 'Open cap',
+  opening: 'Reverse (closing)',
+} as const
 
 // Left sidebar: 256px, Right sidebar: 280px
 const LEFT_OFFSET = 256
@@ -25,6 +33,9 @@ export function ViewerHud() {
   const setEnvironmentPreset = useViewerStore((s) => s.setEnvironmentPreset)
   const fitToView = useViewerStore((s) => s.fitToView)
   const resetCamera = useViewerStore((s) => s.resetCamera)
+  const hasAnimations = useViewerStore((s) => s.currentModel?.meta.hasAnimations ?? false)
+  const animState = useAnimationStore((s) => s.animState)
+  const toggleAnimation = useAnimationStore((s) => s.toggleAnimation)
 
   return (
     <div className="absolute inset-0 pointer-events-none">
@@ -94,6 +105,24 @@ export function ViewerHud() {
           </button>
         </div>
       </div>
+
+      {/* Top-center: animation toggle (only for models with clips) */}
+      {hasAnimations && (
+        <div
+          className="absolute top-4 pointer-events-auto flex flex-col items-center gap-1"
+          style={{ left: LEFT_OFFSET + PAD, right: RIGHT_OFFSET + PAD, margin: '0 auto', width: 'fit-content' }}
+        >
+          <button
+            onClick={toggleAnimation}
+            className="px-5 py-2.5 text-sm font-medium tracking-wide rounded-lg bg-ml-gold/20 border border-ml-gold text-ml-gold backdrop-blur-sm hover:bg-ml-gold/30 transition-colors"
+          >
+            {ANIM_LABELS[animState]}
+          </button>
+          <span className="text-[11px] text-ml-silver bg-ml-charcoal/80 backdrop-blur-sm rounded px-2 py-0.5">
+            Click the model or press Space to play its animation
+          </span>
+        </div>
+      )}
 
       {/* Bottom toolbar: between the two sidebars */}
       <div

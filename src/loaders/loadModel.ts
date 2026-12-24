@@ -19,6 +19,7 @@ export async function loadModel(
   const url = URL.createObjectURL(file)
   try {
     let object: THREE.Object3D
+    let animations: THREE.AnimationClip[] = []
 
     if (format === 'stl') {
       const loader = new STLLoader()
@@ -37,10 +38,11 @@ export async function loadModel(
       loader.setDRACOLoader(dracoLoader)
       try {
         const buffer = await file.arrayBuffer()
-        const gltf = await new Promise<{ scene: THREE.Object3D }>((resolve, reject) => {
+        const gltf = await new Promise<{ scene: THREE.Object3D; animations: THREE.AnimationClip[] }>((resolve, reject) => {
           loader.parse(buffer, '', resolve, reject)
         })
         object = gltf.scene
+        animations = gltf.animations ?? []
         object.traverse((child: THREE.Object3D) => {
           if ((child as THREE.Mesh).isMesh) {
             child.castShadow = true
@@ -154,13 +156,14 @@ export async function loadModel(
       throw err
     }
 
-    const { bounds, meta } = computeModelStats(object, format)
+    const { bounds, meta } = computeModelStats(object, format, animations)
 
     return {
       fileName: file.name,
       fileSize: file.size,
       format,
       object,
+      animations,
       bounds,
       meta: { ...meta, format },
     }
